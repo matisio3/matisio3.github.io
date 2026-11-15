@@ -113,23 +113,6 @@
       font-weight: 800;
     }
 
-    .stream-notice {
-      width: 100%;
-      padding: 14px 18px;
-      border: 1px solid var(--twitch-color);
-      border-radius: 12px;
-      background: rgba(145, 70, 255, 0.14);
-      color: #fff;
-      text-align: center;
-      line-height: 1.5;
-      box-shadow: 0 0 16px rgba(145, 70, 255, 0.2);
-    }
-
-    .stream-notice a {
-      color: #c4a3ff;
-      font-weight: 800;
-    }
-
     /* Odtwarzacz Twitch */
     .stream-player-box {
       width: 100%;
@@ -237,6 +220,15 @@
 
     .social-btn:hover {
       transform: translateY(-2px);
+    }
+
+    .btn-youtube {
+      background: var(--yt-color);
+      box-shadow: 0 4px 15px rgba(255, 0, 0, 0.3);
+    }
+
+    .btn-youtube:hover {
+      box-shadow: 0 6px 20px rgba(255, 0, 0, 0.5);
     }
 
     .btn-twitch {
@@ -418,23 +410,18 @@
       </div>
     </div>
 
-    <div class="stream-notice">
-      Przez około 3 dni (do ~15.11) streamy będą dostępne tylko na
-      <a href="https://www.twitch.tv/matisioalt" target="_blank" rel="noopener noreferrer">Twitchu: matisioalt</a>.
-    </div>
-
     <!-- Odtwarzacz Twitch -->
     <div class="stream-player-box">
       <div class="video-container">
         <iframe
-          src="https://player.twitch.tv/?channel=matisioalt&parent=matisio.pl&autoplay=false"
-          title="Transmisja na żywo Twitch — matisioalt"
+          src="https://player.twitch.tv/?channel=sirmatisio&parent=matisio.pl&autoplay=false"
+          title="Transmisja na żywo Twitch — sirmatisio"
           allowfullscreen>
         </iframe>
       </div>
     </div>
 
-    <!-- Sekcja Przycisków (Tipply + Ankieta + Twitch) -->
+    <!-- Sekcja Przycisków (Tipply + Ankieta + YouTube + Twitch) -->
     <div class="actions-box">
       <a href="https://tipply.pl/@itsmatisio" target="_blank" rel="noopener noreferrer" class="btn-donate">
         💳 Wyślij Donate / Utrudnij Grę
@@ -445,8 +432,11 @@
       </a>
 
       <div class="social-links">
-        <a href="https://www.twitch.tv/matisioalt" target="_blank" rel="noopener noreferrer" class="social-btn btn-twitch">
-          Twitch Stream — matisioalt
+        <a href="https://www.youtube.com/@Matisio" target="_blank" rel="noopener noreferrer" class="social-btn btn-youtube">
+          YouTube — Matisio
+        </a>
+        <a href="https://www.twitch.tv/sirmatisio" target="_blank" rel="noopener noreferrer" class="social-btn btn-twitch">
+          Twitch — sirmatisio
         </a>
       </div>
     </div>
