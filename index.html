@@ -1,360 +1,321 @@
-<html>
-  <head>
-    <meta charset="UTF-8">
-    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
-    <link rel="icon" href="/favicon.ico" type="image/x-icon">
-    <title>matisio.pl</title>
-    <style>
-        body {
-            background: url('aurora-3273419_1920.jpg');
-            background-size: cover;
-            background-repeat: no-repeat;
-        }
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matisio</title>
+  <link
+    id="page-favicon"
+    rel="icon"
+    type="image/png"
+    href="https://cdn.discordapp.com/avatars/361097606396641291/e17f0c522c3a20dffb35d3fcde6e6e14.png?size=128"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Onest:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Nowy niestandardowy kursor: geometryczny cyber-kursor + miękki ślad -->
+  <div id="custom-cursor" class="custom-cursor" aria-hidden="true">
+    <div class="cursor-aura"></div>
+    <div class="cursor-pointer">
+      <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="M4.5 3.5L22.5 11.2L14.2 14.3L11.1 22.6L4.5 3.5Z"
+          fill="#ffffff"
+          stroke="#0a0d14"
+          stroke-width="1.4"
+          stroke-linejoin="round"
+        />
+        <circle cx="21" cy="21" r="2.2" fill="#38bdf8" />
+      </svg>
+    </div>
+  </div>
 
-        .margin {
-          position: relative;
-          top: -100px;
-          left: 128px;
-        }
+  <!-- Ekran wejściowy ("click to enter...") -->
+  <div id="enter-overlay" class="enter-overlay" role="button" tabindex="0" aria-label="Click to enter">
+    <div class="enter-inner">
+      <span id="enter-text" class="enter-text">click to enter...</span>
+    </div>
+  </div>
 
-        .footer {
-          color: white;
-          background-color: rgba(0, 0, 0, 0.3);
-          font-family: Arial, Helvetica, sans-serif;
-          height: 50px;
-          position: fixed;
-          left: 0;
-          bottom: 0;
-          width: 100%;
-        }
-        
-    </style>
-    <link rel="stylesheet" href="https://unpkg.com/7.css">
-  </head>
-  <body>
-    <div style="margin:25px;">
-      <div class="background">
-        <div class="window glass active" style="max-width: 50%; --w7-w-bg: #2718f7;">
-          <div class="title-bar">
-            <div class="title-bar-text">O mnie</div>
-            <div class="title-bar-controls">
-              <button aria-label="Minimize"></button>
-              <button aria-label="Restore"></button>
-              <button aria-label="Close"></button>
-            </div>
+  <!-- Oryginalne tło: kosmiczna sieć / aurora tech-mesh reagująca na kursor -->
+  <div id="bg-layer" class="bg-layer" aria-hidden="true">
+    <div class="bg-aurora aurora-1"></div>
+    <div class="bg-aurora aurora-2"></div>
+    <canvas id="bg-constellation-canvas" class="bg-constellation-canvas"></canvas>
+    <div class="bg-vignette"></div>
+  </div>
+
+  <!-- Ukryty odtwarzacz YouTube -->
+  <div class="yt-hidden-host" aria-hidden="true">
+    <div id="yt-player"></div>
+  </div>
+
+  <!-- Lewy górny przycisk głośności -->
+  <div class="top-audio-control">
+    <button id="mute-toggle-btn" class="icon-pill-btn" type="button" title="Wycisz / Odcisz dźwięk" aria-label="Wycisz lub odcisz dźwięk">
+      <svg id="vol-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <svg id="vol-icon-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+    <div class="volume-slider-wrap">
+      <input id="global-volume-slider" type="range" min="0" max="100" value="45" aria-label="Głośność" />
+    </div>
+  </div>
+
+  <!-- Kropki nawigacji po prawej -->
+  <nav class="section-dots" aria-label="Nawigacja sekcji">
+    <button class="section-dot active" data-target="section-hero" aria-label="Sekcja 1: Profil"></button>
+    <button class="section-dot" data-target="section-media" aria-label="Sekcja 2: Muzyka i Discord"></button>
+    <button class="section-dot" data-target="section-end" aria-label="Sekcja 3: Informacje"></button>
+  </nav>
+
+  <!-- Główny kontener sekcji z płynnym przewijaniem -->
+  <main id="scroll-container" class="scroll-container">
+    <!-- SEKCJA 1: Classic Hero w stylu guns.lol/21 z 3D tilt i ruchem elementów -->
+    <section id="section-hero" class="snap-section hero-section">
+      <div id="hero-tilt" class="hero-tilt-wrapper">
+        <div class="hero-classic">
+          <div id="avatar-parallax" class="hero-avatar-wrap">
+            <img
+              id="profile-avatar"
+              class="hero-avatar"
+              src="https://cdn.discordapp.com/embed/avatars/0.png"
+              alt="Avatar użytkownika"
+            />
+            <span class="avatar-glow-ring" aria-hidden="true"></span>
           </div>
-          <div class="window-body has-space">
-            <ul role="menubar" class="can-hover">
-        <li role="menuitem" tabindex="0" aria-haspopup="true">
-          File
-          <ul role="menu">
-            <li role="menuitem">
-              <a href="#menubar">
-                Open <span>Ctrl+O</span>
-              </a>
-            </li>
-            <li role="menuitem">
-              <a href="#menubar">
-                Save <span>Ctrl+S</span>
-              </a>
-            </li>
-            <li role="menuitem" class="has-divider">
-              <a href="#menubar">
-                Save As... <span>Ctrl+Shift+S</span>
-              </a>
-            </li>
-            <li role="menuitem"><a href="#menubar">Exit</a></li>
-          </ul>
-        </li>
-        <li role="menuitem" tabindex="0" aria-haspopup="true">
-          Edit
-          <ul role="menu">
-            <li role="menuitem"><a href="#menubar">Undo</a></li>
-            <li role="menuitem"><a href="#menubar">Copy</a></li>
-            <li role="menuitem"><a href="#menubar">Cut</a></li>
-            <li role="menuitem" class="has-divider"><a href="#menubar">Paste</a></li>
-            <li role="menuitem"><a href="#menubar">Delete</a></li>
-            <li role="menuitem"><a href="#menubar">Find...</a></li>
-            <li role="menuitem"><a href="#menubar">Replace...</a></li>
-            <li role="menuitem"><a href="#menubar">Go to...</a></li>
-          </ul>
-        </li>
-        <li role="menuitem" tabindex="0" aria-haspopup="true">
-          View
-          <ul role="menu">
-            <li role="menuitem" tabindex="0" aria-haspopup="true">
-              Zoom
-              <ul role="menu">
-                <li role="menuitem"><button>Zoom In</button></li>
-                <li role="menuitem"><button>Zoom Out</button></li>
-              </ul>
-            </li>
-            <li role="menuitem"><a href="#menubar">Status Bar</a></li>
-          </ul>
-        </li>
-        <li role="menuitem" tabindex="0" aria-haspopup="true">
-          Help
-          <ul role="menu">
-            <li role="menuitem"><a href="#menubar">View Help</a></li>
-            <li role="menuitem"><a href="#menubar">About</a></li>
-          </ul>
-        </li>
-      </ul>
-      <div style="margin:25px;">
-        <img src="Nowy projekt.png" width="128"><a style="color:#2718f7;position:relative;top:-100px;font-size:20px;text-decoration:none;">Matisio</a>
-        <p class="margin">Cześć, nazywam się Mateusz, mam 19 lat, interesuje się informatyką<br> (głównie hardware, ale tez trochę software).</p>
-      </div>
+
+          <div id="hero-info-parallax" class="hero-info">
+            <div class="hero-title-row">
+              <h1 id="profile-username" class="hero-username">Matisio</h1>
+              <div id="badges-pill" class="badges-pill" aria-label="Odznaki"></div>
+            </div>
+
+            <p id="profile-subtitle" class="hero-subtitle"></p>
+
+            <div id="socials-row" class="socials-row"></div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div style="margin:25px;margin-left:55%;margin-top:-330px;">
-      <div class="background">
-        <div class="window glass active" style="max-width: 100%; --w7-w-bg: #2718f7;">
-          <div class="title-bar">
-            <div class="title-bar-text">Projekty</div>
-            <div class="title-bar-controls">
-              <button aria-label="Minimize"></button>
-              <button aria-label="Restore"></button>
-              <button aria-label="Close"></button>
+      <button id="scroll-down-btn" class="scroll-more-btn" type="button">
+        <span id="scroll-more-text">Scroll for more</span>
+        <span class="scroll-arrow">↓</span>
+      </button>
+    </section>
+
+    <!-- SEKCJA 2: Odtwarzacz YouTube (/i2w) + Discord (/buraktr81bz) + Zegar (/21) -->
+    <section id="section-media" class="snap-section media-section">
+      <div class="section-2-stack">
+        <!-- Moduł 1: Odtwarzacz muzyki YouTube w stylu guns.lol/i2w -->
+        <div id="music-card" class="i2w-music-card" data-tilt-subtle>
+          <div class="i2w-ambient-blobs" aria-hidden="true">
+            <span class="ambient-blob blob-top-left"></span>
+            <span class="ambient-blob blob-bottom-right"></span>
+          </div>
+
+          <div class="i2w-player-inner">
+            <div class="i2w-header-row">
+              <div class="i2w-cover-box" id="music-cover-box">
+                <img id="music-cover-img" class="i2w-cover-img hidden" alt="Okładka utworu" />
+                <svg id="music-fallback-icon" class="i2w-note-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
+                </svg>
+              </div>
+
+              <div class="i2w-track-meta">
+                <div class="i2w-title-bar">
+                  <div class="i2w-title-group">
+                    <span id="music-title" class="i2w-track-title">Ładowanie...</span>
+                    <span id="music-artist" class="i2w-track-artist">YouTube</span>
+                  </div>
+                </div>
+
+                <div class="i2w-controls-row">
+                  <span id="music-current-time" class="i2w-time">0:00</span>
+
+                  <div
+                    id="music-progress-bar"
+                    class="i2w-progress-bar"
+                    role="slider"
+                    tabindex="0"
+                    aria-label="Postęp utworu"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0"
+                  >
+                    <div class="i2w-progress-track">
+                      <div id="music-progress-fill" class="i2w-progress-fill"></div>
+                    </div>
+                  </div>
+
+                  <span id="music-duration" class="i2w-time">0:00</span>
+
+                  <div class="i2w-buttons">
+                    <button id="music-prev-btn" class="i2w-ctrl-btn muted" type="button" aria-label="Poprzedni utwór">
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
+                      </svg>
+                    </button>
+                    <button id="music-play-btn" class="i2w-ctrl-btn" type="button" aria-label="Odtwórz lub wstrzymaj">
+                      <svg id="play-svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z" />
+                      </svg>
+                      <svg id="pause-svg" class="hidden" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                      </svg>
+                    </button>
+                    <button id="music-next-btn" class="i2w-ctrl-btn muted" type="button" aria-label="Następny utwór">
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="lyrics-viewport" class="i2w-lyrics-viewport" data-reveal-part="audio-lyrics">
+              <div id="lyrics-list" class="i2w-lyrics-list"></div>
             </div>
           </div>
-          <div class="window-body has-space">
-            <ul role="menubar" class="can-hover">
-        <li role="menuitem" tabindex="0" aria-haspopup="true">
-          File
-          <ul role="menu">
-            <li role="menuitem">
-              <a href="#menubar">
-                Open <span>Ctrl+O</span>
-              </a>
-            </li>
-            <li role="menuitem">
-              <a href="#menubar">
-                Save <span>Ctrl+S</span>
-              </a>
-            </li>
-            <li role="menuitem" class="has-divider">
-              <a href="#menubar">
-                Save As... <span>Ctrl+Shift+S</span>
-              </a>
-            </li>
-            <li role="menuitem"><a href="#menubar">Exit</a></li>
-          </ul>
-        </li>
-        <li role="menuitem" tabindex="0" aria-haspopup="true">
-          Edit
-          <ul role="menu">
-            <li role="menuitem"><a href="#menubar">Undo</a></li>
-            <li role="menuitem"><a href="#menubar">Copy</a></li>
-            <li role="menuitem"><a href="#menubar">Cut</a></li>
-            <li role="menuitem" class="has-divider"><a href="#menubar">Paste</a></li>
-            <li role="menuitem"><a href="#menubar">Delete</a></li>
-            <li role="menuitem"><a href="#menubar">Find...</a></li>
-            <li role="menuitem"><a href="#menubar">Replace...</a></li>
-            <li role="menuitem"><a href="#menubar">Go to...</a></li>
-          </ul>
-        </li>
-        <li role="menuitem" tabindex="0" aria-haspopup="true">
-          View
-          <ul role="menu">
-            <li role="menuitem" tabindex="0" aria-haspopup="true">
-              Zoom
-              <ul role="menu">
-                <li role="menuitem"><button>Zoom In</button></li>
-                <li role="menuitem"><button>Zoom Out</button></li>
-              </ul>
-            </li>
-            <li role="menuitem"><a href="#menubar">Status Bar</a></li>
-          </ul>
-        </li>
-        <li role="menuitem" tabindex="0" aria-haspopup="true">
-          Help
-          <ul role="menu">
-            <li role="menuitem"><a href="#menubar">View Help</a></li>
-            <li role="menuitem"><a href="#menubar">About</a></li>
-          </ul>
-        </li>
-      </ul>
-      <div style="margin:25px;">
-        <h3>Projekty, w których jestem:</h3>
-        <ul>
-          <li><a href="https://reliveteam.eu">ReliveTeam</a></li>
-          <li><a href="https://remorateam.is-a.dev">Remora Team</a></li>
-          <li><a href="https://github.com/StellarCode-pl">StellarCode</a></li>
-          <li><a href="https://wruszkijebuszki.pl">Wruszki Jebuszki</a></li>
-        </ul>
-      </div>
-          </div>
-
         </div>
-      </div>
-    </div>
 
-    <div style="margin:25px;margin-left:55%;margin-top:30px;">
-      <div class="background">
-        <div class="window glass active" style="max-width: 100%; --w7-w-bg: #2718f7;">
-          <div class="title-bar">
-            <div class="title-bar-text">Social Media</div>
-            <div class="title-bar-controls">
-              <button aria-label="Minimize"></button>
-              <button aria-label="Restore"></button>
-              <button aria-label="Close"></button>
+        <!-- Dolny rząd: Discord (/buraktr81bz) + Zegar (/21) -->
+        <div class="section-2-bottom-grid">
+          <div id="discord-card" class="glass-card discord-card" data-tilt-subtle>
+            <div id="discord-banner-fade" class="discord-banner-fade" aria-hidden="true"></div>
+
+            <div class="discord-avatar-wrap">
+              <img
+                id="discord-avatar"
+                class="discord-avatar"
+                src="https://cdn.discordapp.com/embed/avatars/0.png"
+                alt="Discord avatar"
+              />
+              <span id="discord-status-dot" class="discord-status-dot status-offline" title="Offline"></span>
+            </div>
+
+            <div class="discord-meta">
+              <div class="discord-name-row">
+                <span id="discord-username" class="discord-username">Ładowanie...</span>
+                <span id="discord-clan-pill" class="discord-clan-pill hidden">
+                  <img id="discord-clan-badge" class="discord-clan-badge" alt="" />
+                  <span id="discord-clan-tag"></span>
+                </span>
+              </div>
+
+              <p id="discord-status-line" class="discord-status-line">Łączenie z Discord...</p>
+              <p id="discord-activity-sub" class="discord-activity-sub hidden"></p>
+            </div>
+
+            <div id="discord-activity-art-wrap" class="discord-activity-art-wrap hidden">
+              <img id="discord-activity-art" class="discord-activity-art" alt="Ikona aktywności" />
             </div>
           </div>
-          <div class="window-body has-space">
-            <ul role="menubar" class="can-hover">
-        <li role="menuitem" tabindex="0" aria-haspopup="true">
-          File
-          <ul role="menu">
-            <li role="menuitem">
-              <a href="#menubar">
-                Open <span>Ctrl+O</span>
-              </a>
-            </li>
-            <li role="menuitem">
-              <a href="#menubar">
-                Save <span>Ctrl+S</span>
-              </a>
-            </li>
-            <li role="menuitem" class="has-divider">
-              <a href="#menubar">
-                Save As... <span>Ctrl+Shift+S</span>
-              </a>
-            </li>
-            <li role="menuitem"><a href="#menubar">Exit</a></li>
-          </ul>
-        </li>
-        <li role="menuitem" tabindex="0" aria-haspopup="true">
-          Edit
-          <ul role="menu">
-            <li role="menuitem"><a href="#menubar">Undo</a></li>
-            <li role="menuitem"><a href="#menubar">Copy</a></li>
-            <li role="menuitem"><a href="#menubar">Cut</a></li>
-            <li role="menuitem" class="has-divider"><a href="#menubar">Paste</a></li>
-            <li role="menuitem"><a href="#menubar">Delete</a></li>
-            <li role="menuitem"><a href="#menubar">Find...</a></li>
-            <li role="menuitem"><a href="#menubar">Replace...</a></li>
-            <li role="menuitem"><a href="#menubar">Go to...</a></li>
-          </ul>
-        </li>
-        <li role="menuitem" tabindex="0" aria-haspopup="true">
-          View
-          <ul role="menu">
-            <li role="menuitem" tabindex="0" aria-haspopup="true">
-              Zoom
-              <ul role="menu">
-                <li role="menuitem"><button>Zoom In</button></li>
-                <li role="menuitem"><button>Zoom Out</button></li>
-              </ul>
-            </li>
-            <li role="menuitem"><a href="#menubar">Status Bar</a></li>
-          </ul>
-        </li>
-        <li role="menuitem" tabindex="0" aria-haspopup="true">
-          Help
-          <ul role="menu">
-            <li role="menuitem"><a href="#menubar">View Help</a></li>
-            <li role="menuitem"><a href="#menubar">About</a></li>
-          </ul>
-        </li>
-      </ul>
-      <div style="margin:25px;">
-        <h3>Moje Social Media:</h3>
-        <ul>
-          <li><a href="https://youtube.com/@Matisio">YouTube</a></li>
-          <li><a href="discord">Discord</a></li>
-          <li><a href="https://x.com/itsmatisio">X/Twitter</a></li>
-        </ul>
-        <p>Możesz również napisać do mnie maila <a href="mailto:iammatisio@gmail.com">iammatisio@gmail.com</a></p>
-      </div>
-          </div>
 
-        </div>
-      </div>
-    </div>
-    <div style="margin:25px;margin-top:-80px;">
-      <div class="background">
-        <div class="window glass active" style="max-width: 50%; --w7-w-bg: #2718f7;">
-          <div class="title-bar">
-            <div class="title-bar-text">Moje projekty</div>
-            <div class="title-bar-controls">
-              <button aria-label="Minimize"></button>
-              <button aria-label="Restore"></button>
-              <button aria-label="Close"></button>
+          <div class="glass-card timezone-card" data-tilt-subtle>
+            <div class="analog-clock" aria-hidden="true">
+              <div class="clock-face">
+                <span class="clock-hand hour-hand" id="clock-hour"></span>
+                <span class="clock-hand minute-hand" id="clock-minute"></span>
+                <span class="clock-hand second-hand" id="clock-second"></span>
+                <span class="clock-center-dot"></span>
+              </div>
             </div>
-          </div>
-          <div class="window-body has-space">
-            <ul role="menubar" class="can-hover">
-        <li role="menuitem" tabindex="0" aria-haspopup="true">
-          File
-          <ul role="menu">
-            <li role="menuitem">
-              <a href="#menubar">
-                Open <span>Ctrl+O</span>
-              </a>
-            </li>
-            <li role="menuitem">
-              <a href="#menubar">
-                Save <span>Ctrl+S</span>
-              </a>
-            </li>
-            <li role="menuitem" class="has-divider">
-              <a href="#menubar">
-                Save As... <span>Ctrl+Shift+S</span>
-              </a>
-            </li>
-            <li role="menuitem"><a href="#menubar">Exit</a></li>
-          </ul>
-        </li>
-        <li role="menuitem" tabindex="0" aria-haspopup="true">
-          Edit
-          <ul role="menu">
-            <li role="menuitem"><a href="#menubar">Undo</a></li>
-            <li role="menuitem"><a href="#menubar">Copy</a></li>
-            <li role="menuitem"><a href="#menubar">Cut</a></li>
-            <li role="menuitem" class="has-divider"><a href="#menubar">Paste</a></li>
-            <li role="menuitem"><a href="#menubar">Delete</a></li>
-            <li role="menuitem"><a href="#menubar">Find...</a></li>
-            <li role="menuitem"><a href="#menubar">Replace...</a></li>
-            <li role="menuitem"><a href="#menubar">Go to...</a></li>
-          </ul>
-        </li>
-        <li role="menuitem" tabindex="0" aria-haspopup="true">
-          View
-          <ul role="menu">
-            <li role="menuitem" tabindex="0" aria-haspopup="true">
-              Zoom
-              <ul role="menu">
-                <li role="menuitem"><button>Zoom In</button></li>
-                <li role="menuitem"><button>Zoom Out</button></li>
-              </ul>
-            </li>
-            <li role="menuitem"><a href="#menubar">Status Bar</a></li>
-          </ul>
-        </li>
-        <li role="menuitem" tabindex="0" aria-haspopup="true">
-          Help
-          <ul role="menu">
-            <li role="menuitem"><a href="#menubar">View Help</a></li>
-            <li role="menuitem"><a href="#menubar">About</a></li>
-          </ul>
-        </li>
-      </ul>
-      <div style="margin:25px;">
-        <a href="https://matisio.pl/tablice"><img src="https://matisio.pl/tablice/tablice.ico" alt="tablice"></a>
-		<a href="https://files.matisio.pl"><img src="https://files.matisio.pl/favicon.ico" alt="files.matisio.pl"></a>
-      </div>
+
+            <div class="timezone-details">
+              <div class="tz-digital-row">
+                <span id="tz-time" class="tz-time">--:--:--</span>
+                <span id="tz-label-badge" class="tz-label-badge">Timezone</span>
+              </div>
+              <p id="tz-date" class="tz-date">---</p>
+              <p id="tz-offset" class="tz-offset">Your time: --:--</p>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="footer">
-      <div style="position:relative;top:15px;text-align:center;">
-        Made by <u>Matisio</u> | <a href="credits">Credits</a>
+    <!-- SEKCJA 3: Karta końcowa / ASCII -->
+    <section id="section-end" class="snap-section end-section">
+      <div class="end-stack">
+        <div class="glass-card ascii-card" data-tilt-subtle>
+          <pre id="ascii-art" class="ascii-art" aria-hidden="true">                       .,,uod8B8bou,,.
+              ..,uod8BBBBBBBBBBBBBBBBRPFT?l!i:.
+         ,=m8BBBBBBBBBBBBBBBRPFT?!||||||||||||||
+         !...:!TVBBBRPFT||||||||||!!^^""'   ||||
+         !.......:!?|||||!!^^""'            ||||
+         !.........||||                     ||||
+         !.........||||  ##                 ||||
+         !.........||||                     ||||
+         !.........||||                     ||||
+         !.........||||                     ||||
+         !.........||||                     ||||
+         `.........||||                    ,||||
+          .;.......||||               _.-!!|||||
+   .,uodWBBBBb.....||||       _.-!!|||||||||!:'
+!YBBBBBBBBBBBBBBb..!|||:..-!!|||||||!iof68BBBBBb....
+!..YBBBBBBBBBBBBBBb!!||||||||!iof68BBBBBBRPFT?!::   `.
+!....YBBBBBBBBBBBBBBbaaitf68BBBBBBRPFT?!:::::::::     `.
+!......YBBBBBBBBBBBBBBBBBBBRPFT?!::::::;:!^"`;:::       `.
+!........YBBBBBBBBBBRPFT?!::::::::::^''...::::::;         iBBbo.
+`..........YBRPFT?!::::::::::::::::::::::::;iof68bo.      WBBBBbo.
+  `..........:::::::::::::::::::::::;iof688888888888b.     `YBBBP^'
+    `........::::::::::::::::;iof688888888888888888888b.     `
+      `......:::::::::;iof688888888888888888888888888888b.
+        `....:::;iof688888888888888888888888888888888899fT!
+          `..::!8888888888888888888888888888888899fT|!^"'
+            `' !!988888888888888888888888899fT|!^"'
+                `!!8888888888888888899fT|!^"'
+                  `!988888888899fT|!^"'
+                    `!9899fT|!^"'
+                      `!^"'</pre>
+        </div>
+
+        <div class="glass-card end-banner-card" data-tilt-subtle>
+          <h2 id="end-title" class="end-title">You have reached the end of my page</h2>
+          <p class="end-desc">
+            <span id="end-desc-prefix">find me on Discord:</span>
+            <button id="end-highlight-btn" class="end-pill-link" type="button">matisio</button>
+          </p>
+        </div>
       </div>
-    </div>
-  </body>
+    </section>
+  </main>
+
+  <!-- Lewy dolny licznik wyświetleń i lokalizacja -->
+  <footer class="bottom-meta">
+    <span class="meta-views" title="Wyświetlenia">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+      <span id="views-count">...</span>
+    </span>
+    <span class="meta-sep">|</span>
+    <span class="meta-location">
+      <svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13">
+        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" />
+      </svg>
+      <span id="meta-location-text">Poland</span>
+    </span>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
 </html>

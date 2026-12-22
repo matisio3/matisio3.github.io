@@ -1,0 +1,1423 @@
+:root {
+  --bg-base: #05070c;
+  --text-primary: #ffffff;
+  --text-muted: rgba(255, 255, 255, 0.68);
+  --text-dim: rgba(255, 255, 255, 0.44);
+  --card-bg: rgba(10, 14, 22, 0.48);
+  --card-border: rgba(255, 255, 255, 0.22);
+  --card-radius: 10px;
+  --player-radius: 20px;
+  --container-max: 64rem;
+  --font-main: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* Ukryj systemowy kursor tylko na urządzeniach z myszką */
+@media (hover: hover) and (pointer: fine) {
+  body,
+  a,
+  button,
+  input,
+  [role="slider"],
+  [role="button"] {
+    cursor: none !important;
+  }
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ============================================================
+   Nowy kursor: geometryczny cyber-pointer + miękka poświata
+   ============================================================ */
+.custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 2147483647;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.custom-cursor.visible {
+  opacity: 1;
+}
+
+.cursor-aura {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.34) 0%, rgba(56, 189, 248, 0) 70%);
+  transform: translate(-50%, -50%);
+  transition: width 0.22s ease, height 0.22s ease, opacity 0.22s ease;
+}
+
+.cursor-pointer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  transform: translate(-4px, -3px);
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.45));
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
+}
+
+.cursor-pointer svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.custom-cursor.is-hovering .cursor-pointer {
+  transform: translate(-4px, -3px) scale(1.18) rotate(-8deg);
+  filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.78));
+}
+
+.custom-cursor.is-hovering .cursor-aura {
+  width: 46px;
+  height: 46px;
+}
+
+.custom-cursor.is-pressed .cursor-pointer {
+  transform: translate(-4px, -3px) scale(0.86);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .custom-cursor {
+    display: none !important;
+  }
+}
+
+/* ============================================================
+   Ekran wejściowy ("click to enter...")
+   ============================================================ */
+.enter-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 7, 12, 0.88);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s ease;
+}
+
+.enter-overlay.dismissed {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.enter-text {
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  text-shadow: 0 0 24px rgba(56, 189, 248, 0.32);
+  animation: pulseEnter 2.4s ease-in-out infinite;
+}
+
+@keyframes pulseEnter {
+  0%, 100% { opacity: 0.78; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.02); }
+}
+
+/* ============================================================
+   Oryginalne tło: Aurora Tech-Mesh + Interaktywna Konstelacja
+   ============================================================ */
+.bg-layer {
+  position: fixed;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #0c1322 0%, #05070c 72%);
+  will-change: transform;
+}
+
+.bg-aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+  opacity: 0.28;
+  will-change: transform;
+}
+
+.aurora-1 {
+  width: 58vw;
+  height: 58vw;
+  max-width: 760px;
+  max-height: 760px;
+  top: -18%;
+  left: -10%;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.52) 0%, transparent 70%);
+  animation: driftAurora1 22s ease-in-out infinite alternate;
+}
+
+.aurora-2 {
+  width: 54vw;
+  height: 54vw;
+  max-width: 700px;
+  max-height: 700px;
+  bottom: -20%;
+  right: -8%;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.45) 0%, transparent 70%);
+  animation: driftAurora2 26s ease-in-out infinite alternate;
+}
+
+@keyframes driftAurora1 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(12%, 14%) scale(1.12); }
+}
+
+@keyframes driftAurora2 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-14%, -10%) scale(1.1); }
+}
+
+.bg-constellation-canvas {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bg-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(ellipse at center, transparent 35%, rgba(4, 6, 11, 0.78) 100%);
+}
+
+.yt-hidden-host {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  left: -9999px;
+  top: -9999px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ============================================================
+   Stałe elementy interfejsu (głośność, kropki, licznik)
+   ============================================================ */
+.top-audio-control {
+  position: fixed;
+  top: 22px;
+  left: 22px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.top-audio-control:hover {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+.icon-pill-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+}
+
+.icon-pill-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.volume-slider-wrap {
+  width: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), padding-right 0.25s ease;
+}
+
+.top-audio-control:hover .volume-slider-wrap,
+.top-audio-control:focus-within .volume-slider-wrap {
+  width: 84px;
+  padding-right: 6px;
+}
+
+#global-volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  outline: none;
+}
+
+#global-volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.section-dots {
+  position: fixed;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.section-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.32);
+  transition: transform 0.25s ease, background-color 0.25s ease, height 0.25s ease;
+}
+
+.section-dot:hover {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.section-dot.active {
+  background: #ffffff;
+  height: 18px;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+}
+
+.bottom-meta {
+  position: fixed;
+  left: 24px;
+  bottom: 20px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.meta-views,
+.meta-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.meta-sep {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+/* ============================================================
+   Płynny kontener sekcji (bez zacinającego się CSS scroll-snap)
+   ============================================================ */
+.scroll-container {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.scroll-container::-webkit-scrollbar {
+  display: none;
+}
+
+.snap-section {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 24px;
+}
+
+/* ============================================================
+   SEKCJA 1: Classic Hero (/21) — pełny 3D tilt + ruch elementów
+   ============================================================ */
+.hero-section {
+  perspective: 1100px;
+}
+
+.hero-tilt-wrapper {
+  width: 100%;
+  max-width: var(--container-max);
+  display: flex;
+  justify-content: center;
+  padding: 26px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.hero-classic {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  transform-style: preserve-3d;
+}
+
+.hero-avatar-wrap {
+  position: relative;
+  width: 172px;
+  height: 172px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  will-change: transform;
+  transform-style: preserve-3d;
+}
+
+.hero-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.32);
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.65);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.hero-avatar-wrap:hover .hero-avatar {
+  border-color: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 0 36px rgba(56, 189, 248, 0.22), 0 14px 48px rgba(0, 0, 0, 0.75);
+}
+
+.avatar-glow-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.hero-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.hero-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  transform: translateZ(18px);
+}
+
+.hero-username {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 0 22px rgba(255, 255, 255, 0.16);
+}
+
+.badges-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(8px);
+}
+
+.badge-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: #ffffff;
+  opacity: 0.92;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.badge-item:hover {
+  transform: scale(1.16);
+  opacity: 1;
+}
+
+.badge-item svg {
+  width: 16px;
+  height: 16px;
+}
+
+.badge-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(14, 14, 18, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.badge-item:hover .badge-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.hero-subtitle {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-muted);
+  transform: translateZ(14px);
+}
+
+.socials-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 4px;
+  transform-style: preserve-3d;
+}
+
+.social-icon-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  text-decoration: none;
+  will-change: transform;
+}
+
+.social-tooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: rgba(12, 16, 26, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-family: var(--font-main);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.social-icon-link:hover .social-tooltip,
+.social-icon-link:focus-visible .social-tooltip,
+.social-icon-link.is-copied .social-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.social-icon-link.is-copied .social-tooltip {
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #bae6fd;
+}
+
+.social-icon-link svg {
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.18));
+  transition: filter 0.2s ease;
+}
+
+.social-icon-link:hover svg {
+  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.65));
+}
+
+.scroll-more-btn {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--font-main);
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.scroll-more-btn:hover {
+  color: #ffffff;
+  transform: translateX(-50%) translateY(2px);
+}
+
+.scroll-arrow {
+  font-size: 14px;
+  animation: bobArrow 1.8s ease-in-out infinite;
+}
+
+@keyframes bobArrow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+
+/* ============================================================
+   SEKCJA 2: Odtwarzacz YouTube (/i2w) + Discord (/buraktr81bz) + Zegar
+   ============================================================ */
+.section-2-stack {
+  width: 100%;
+  max-width: var(--container-max);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.i2w-music-card {
+  position: relative;
+  width: 100%;
+  border-radius: var(--player-radius);
+  background: rgba(8, 10, 16, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  overflow: hidden;
+  padding: 24px 28px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  will-change: transform;
+  transition: transform 550ms cubic-bezier(0.03, 0.98, 0.52, 0.99);
+}
+
+.i2w-ambient-blobs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.ambient-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(68px);
+  opacity: 0.42;
+  will-change: transform;
+}
+
+.blob-top-left {
+  width: 340px;
+  height: 340px;
+  top: -110px;
+  left: 4%;
+  background: radial-gradient(circle, rgba(235, 238, 245, 0.72) 0%, rgba(180, 185, 195, 0.15) 55%, transparent 75%);
+  animation: floatBlobA 14s ease-in-out infinite alternate;
+}
+
+.blob-bottom-right {
+  width: 360px;
+  height: 360px;
+  bottom: -130px;
+  right: 4%;
+  background: radial-gradient(circle, rgba(196, 175, 148, 0.68) 0%, rgba(130, 114, 96, 0.18) 55%, transparent 75%);
+  animation: floatBlobB 16s ease-in-out infinite alternate;
+}
+
+@keyframes floatBlobA {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(26px, 18px) scale(1.08); }
+}
+
+@keyframes floatBlobB {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-24px, -16px) scale(1.06); }
+}
+
+.i2w-player-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.i2w-header-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.i2w-cover-box {
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.i2w-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.i2w-note-icon {
+  width: 30px;
+  height: 30px;
+  color: #ffffff;
+}
+
+.i2w-track-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.i2w-title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.i2w-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.i2w-track-title {
+  font-size: 17px;
+  font-weight: 500;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.i2w-track-artist {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.i2w-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.i2w-time {
+  font-size: 15px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.72);
+  min-width: 36px;
+}
+
+.i2w-progress-bar {
+  position: relative;
+  flex: 1;
+  height: 18px;
+  display: flex;
+  align-items: center;
+}
+
+.i2w-progress-track {
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+  transition: height 0.15s ease;
+}
+
+.i2w-progress-bar:hover .i2w-progress-track {
+  height: 5px;
+}
+
+.i2w-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: #ffffff;
+  border-radius: 999px;
+  transition: width 0.15s linear;
+}
+
+.i2w-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.i2w-ctrl-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+.i2w-ctrl-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.i2w-ctrl-btn.muted {
+  color: rgba(255, 255, 255, 0.52);
+}
+
+.i2w-ctrl-btn:hover {
+  color: #ffffff;
+  transform: scale(1.12);
+}
+
+/* Zsynchronizowany panel tekstów piosenek (/i2w) */
+.i2w-lyrics-viewport {
+  position: relative;
+  height: 210px;
+  overflow: hidden;
+  padding-left: 58px;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 78%, transparent 100%);
+}
+
+.i2w-lyrics-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.lyrics-line {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.85);
+  transition:
+    opacity 0.45s ease,
+    filter 0.45s ease,
+    transform 0.45s ease,
+    color 0.35s ease;
+  transform-origin: left center;
+}
+
+.lyrics-line[data-offset="0"] {
+  color: #ffffff;
+  font-weight: 600;
+  opacity: 1;
+  filter: blur(0px);
+  transform: scale(1.03);
+}
+
+.lyrics-line[data-offset="-1"],
+.lyrics-line[data-offset="1"] {
+  opacity: 0.52;
+  filter: blur(0.6px);
+}
+
+.lyrics-line[data-offset="-2"],
+.lyrics-line[data-offset="2"] {
+  opacity: 0.32;
+  filter: blur(1.3px);
+}
+
+.lyrics-line[data-far="true"] {
+  opacity: 0.16;
+  filter: blur(2.2px);
+}
+
+/* ============================================================
+   Dolny rząd Sekcji 2: Discord (/buraktr81bz) + Zegar (/21)
+   ============================================================ */
+.section-2-bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.glass-card {
+  position: relative;
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  overflow: hidden;
+  will-change: transform;
+  transition: transform 550ms cubic-bezier(0.03, 0.98, 0.52, 0.99), border-color 0.25s ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.discord-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  min-height: 106px;
+}
+
+.discord-banner-fade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 52%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.34;
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.85) 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.85) 100%);
+  pointer-events: none;
+}
+
+.discord-avatar-wrap {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.discord-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+}
+
+.discord-status-dot {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 3px solid #101114;
+}
+
+.discord-status-dot.status-online {
+  background: #23a55a;
+  box-shadow: 0 0 10px rgba(35, 165, 90, 0.55);
+}
+
+.discord-status-dot.status-idle {
+  background: #f0b232;
+  box-shadow: 0 0 10px rgba(240, 178, 50, 0.45);
+}
+
+.discord-status-dot.status-dnd {
+  background: #f23f43;
+  box-shadow: 0 0 10px rgba(242, 63, 67, 0.45);
+}
+
+.discord-status-dot.status-offline {
+  background: #101114;
+  box-shadow: inset 0 0 0 3px #80848e;
+}
+
+.discord-meta {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.discord-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.discord-username {
+  font-size: 18px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discord-clan-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.discord-clan-badge {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+.discord-status-line {
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.72);
+  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discord-activity-sub {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.52);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discord-activity-art-wrap {
+  position: relative;
+  z-index: 1;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.discord-activity-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Karta strefy czasowej */
+.timezone-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 20px;
+  min-height: 106px;
+}
+
+.analog-clock {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #f2f2f3;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.2), 0 4px 14px rgba(0, 0, 0, 0.45);
+  position: relative;
+}
+
+.clock-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.clock-hand {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  transform-origin: bottom center;
+  border-radius: 999px;
+}
+
+.hour-hand {
+  width: 3px;
+  height: 18px;
+  background: #141416;
+  margin-left: -1.5px;
+}
+
+.minute-hand {
+  width: 2px;
+  height: 25px;
+  background: #141416;
+  margin-left: -1px;
+}
+
+.second-hand {
+  width: 1.5px;
+  height: 28px;
+  background: #dc2626;
+  margin-left: -0.75px;
+}
+
+.clock-center-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #141416;
+  transform: translate(-50%, -50%);
+}
+
+.timezone-details {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tz-digital-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tz-time {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+.tz-label-badge {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.tz-date {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.tz-offset {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* ============================================================
+   SEKCJA 3: ASCII + Karta końcowa
+   ============================================================ */
+.end-stack {
+  width: 100%;
+  max-width: var(--container-max);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ascii-card {
+  padding: 26px 28px;
+  display: flex;
+  justify-content: center;
+}
+
+.ascii-art {
+  font-family: var(--font-mono);
+  font-size: clamp(8.5px, 1.25vw, 12.5px);
+  line-height: 1.08;
+  white-space: pre;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
+}
+
+.end-banner-card {
+  padding: 24px 28px;
+  text-align: center;
+}
+
+.end-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.end-desc {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.end-pill-link {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-family: var(--font-main);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.end-pill-link:hover {
+  background: rgba(255, 255, 255, 0.26);
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+/* ============================================================
+   Responsywność
+   ============================================================ */
+@media (max-width: 760px) {
+  .snap-section {
+    padding: 66px 26px 58px 16px;
+  }
+
+  .top-audio-control {
+    top: 14px;
+    left: 14px;
+  }
+
+  .bottom-meta {
+    left: 16px;
+    bottom: 14px;
+    font-size: 13px;
+  }
+
+  .hero-tilt-wrapper {
+    padding: 14px;
+  }
+
+  .hero-classic {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .hero-info {
+    align-items: center;
+  }
+
+  .hero-title-row {
+    justify-content: center;
+  }
+
+  .hero-username {
+    font-size: 30px;
+  }
+
+  .hero-avatar-wrap {
+    width: 128px;
+    height: 128px;
+  }
+
+  .socials-row {
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .social-icon-link:last-child .social-tooltip {
+    left: auto;
+    right: 0;
+    transform: translateY(4px);
+  }
+
+  .social-icon-link:last-child:hover .social-tooltip,
+  .social-icon-link:last-child:focus-visible .social-tooltip,
+  .social-icon-link:last-child.is-copied .social-tooltip {
+    transform: translateY(0);
+  }
+
+  .section-2-stack {
+    gap: 10px;
+  }
+
+  .section-2-bottom-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .i2w-music-card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .i2w-player-inner {
+    gap: 14px;
+  }
+
+  .i2w-header-row {
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .i2w-cover-box {
+    width: 52px;
+    height: 52px;
+  }
+
+  .i2w-track-title {
+    font-size: 15.5px;
+  }
+
+  .i2w-track-artist {
+    font-size: 12px;
+  }
+
+  .i2w-controls-row {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+
+  .i2w-time {
+    font-size: 13px;
+    min-width: 32px;
+  }
+
+  .i2w-buttons {
+    width: 100%;
+    justify-content: center;
+    gap: 18px;
+    padding-top: 2px;
+  }
+
+  .i2w-ctrl-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .i2w-lyrics-viewport {
+    padding-left: 0;
+    height: 128px;
+  }
+
+  .lyrics-line {
+    font-size: 14.5px;
+  }
+
+  .discord-card,
+  .timezone-card {
+    padding: 13px 15px;
+    min-height: 86px;
+    gap: 13px;
+  }
+
+  .discord-avatar-wrap,
+  .analog-clock {
+    width: 56px;
+    height: 56px;
+  }
+
+  .hour-hand { height: 15px; }
+  .minute-hand { height: 21px; }
+  .second-hand { height: 23px; }
+
+  .discord-username {
+    font-size: 16px;
+  }
+
+  .tz-time {
+    font-size: 18px;
+  }
+
+  .ascii-card {
+    padding: 16px 10px;
+  }
+
+  .ascii-art {
+    font-size: clamp(5.8px, 1.85vw, 10.5px);
+    line-height: 1.08;
+  }
+
+  .end-banner-card {
+    padding: 18px 16px;
+  }
+
+  .end-title {
+    font-size: 18px;
+  }
+
+  .section-dots {
+    right: 8px;
+  }
+}
